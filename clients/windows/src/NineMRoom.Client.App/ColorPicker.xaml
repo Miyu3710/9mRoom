@@ -24,13 +24,13 @@
                        VerticalAlignment="Top"
                        Click="OpenPalette_Click">
       <Border x:Name="Swatch" Width="18" Height="18" CornerRadius="4"
-              BorderBrush="{StaticResource BrushOutlineVariant}" BorderThickness="1" />
+              BorderBrush="{DynamicResource BrushOutlineVariant}" BorderThickness="1" />
     </controls:M3Button>
 
     <Popup x:Name="PalettePopup" PlacementTarget="{Binding ElementName=HexBox}"
            Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-      <Border Background="{StaticResource BrushSurfaceContainerHigh}"
-              BorderBrush="{StaticResource BrushOutlineVariant}" BorderThickness="1"
+      <Border Background="{DynamicResource BrushSurfaceContainerHigh}"
+              BorderBrush="{DynamicResource BrushOutlineVariant}" BorderThickness="1"
               CornerRadius="{StaticResource ShapeMedium}" Padding="8" Margin="0,4,0,0">
         <WrapPanel x:Name="Palette" Width="216" />
       </Border>

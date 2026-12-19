@@ -8,7 +8,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        Foreground="{StaticResource BrushOnSurface}"
+        Foreground="{DynamicResource BrushOnSurface}"
         FontFamily="{StaticResource FontUi}"
         TextElement.Foreground="{DynamicResource BrushOnSurface}"
         TextOptions.TextFormattingMode="Ideal"
@@ -40,7 +40,7 @@
       <TextBlock Grid.Row="1" Margin="0,0,0,12"
                  Text="分类模板只作用于 app 块；拖动 ≡ 可调整顺序，顺序会同步到应用规则。优先级：单应用模板 &gt; 分类模板 &gt; 全局模板。"
                  Style="{DynamicResource M3BodyMedium}"
-                 Foreground="{StaticResource BrushOnSurfaceVariant}"
+                 Foreground="{DynamicResource BrushOnSurfaceVariant}"
                  TextWrapping="Wrap" />
 
       <Grid Grid.Row="2">
@@ -49,7 +49,7 @@
                         Margin="0,0,16,0">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border BorderBrush="{StaticResource BrushOutlineVariant}" BorderThickness="0,0,0,1">
+                <Border BorderBrush="{DynamicResource BrushOutlineVariant}" BorderThickness="0,0,0,1">
                   <Grid MinHeight="64" Margin="0,4,0,4">
                     <Grid.Style>
                       <Style TargetType="Grid">
@@ -77,7 +77,7 @@
                             PreviewMouseMove="Handle_PreviewMouseMove"
                             PreviewMouseLeftButtonUp="Handle_PreviewMouseLeftButtonUp">
                       <materialDesign:PackIcon Kind="DragVertical" Width="20" Height="20"
-                                               Foreground="{StaticResource BrushOnSurfaceVariant}"
+                                               Foreground="{DynamicResource BrushOnSurfaceVariant}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
 

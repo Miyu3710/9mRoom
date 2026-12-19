@@ -95,8 +95,8 @@
     </Window.Resources>
 
     <Border x:Name="RootBorder"
-            Background="{StaticResource BrushOverlaySurface}"
-            BorderBrush="{StaticResource BrushOverlayOutline}"
+            Background="{DynamicResource BrushOverlaySurface}"
+            BorderBrush="{DynamicResource BrushOverlayOutline}"
             BorderThickness="0"
             CornerRadius="{StaticResource ShapeMedium}"
             Padding="14,10">
@@ -120,16 +120,16 @@
                         </Ellipse.RenderTransform>
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
-                                <Setter Property="Fill" Value="{StaticResource BrushStatusOffline}" />
+                                <Setter Property="Fill" Value="{DynamicResource BrushStatusOffline}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding ConnectionState}" Value="connected">
-                                        <Setter Property="Fill" Value="{StaticResource BrushStatusFocus}" />
+                                        <Setter Property="Fill" Value="{DynamicResource BrushStatusFocus}" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding ConnectionState}" Value="reconnecting">
-                                        <Setter Property="Fill" Value="{StaticResource BrushStatusBreak}" />
+                                        <Setter Property="Fill" Value="{DynamicResource BrushStatusBreak}" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding ConnectionState}" Value="offline">
-                                        <Setter Property="Fill" Value="{StaticResource BrushStatusOffline}" />
+                                        <Setter Property="Fill" Value="{DynamicResource BrushStatusOffline}" />
                                     </DataTrigger>
                                     <EventTrigger RoutedEvent="Loaded">
                                         <BeginStoryboard>
@@ -158,16 +158,16 @@
                 <Ellipse Width="8" Height="8" HorizontalAlignment="Center">
                     <Ellipse.Style>
                         <Style TargetType="Ellipse">
-                            <Setter Property="Fill" Value="{StaticResource BrushStatusOffline}" />
+                            <Setter Property="Fill" Value="{DynamicResource BrushStatusOffline}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ConnectionState}" Value="connected">
-                                    <Setter Property="Fill" Value="{StaticResource BrushStatusFocus}" />
+                                    <Setter Property="Fill" Value="{DynamicResource BrushStatusFocus}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding ConnectionState}" Value="reconnecting">
-                                    <Setter Property="Fill" Value="{StaticResource BrushStatusBreak}" />
+                                    <Setter Property="Fill" Value="{DynamicResource BrushStatusBreak}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding ConnectionState}" Value="offline">
-                                    <Setter Property="Fill" Value="{StaticResource BrushStatusOffline}" />
+                                    <Setter Property="Fill" Value="{DynamicResource BrushStatusOffline}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

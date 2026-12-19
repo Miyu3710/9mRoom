@@ -11,8 +11,8 @@
         MinWidth="{StaticResource SizeWindowMinWidth}"
         MinHeight="{StaticResource SizeWindowMinHeight}"
         WindowStyle="None"
-        Background="{StaticResource BrushSurface}"
-        Foreground="{StaticResource BrushOnSurface}"
+        Background="{DynamicResource BrushSurface}"
+        Foreground="{DynamicResource BrushOnSurface}"
         FontFamily="{StaticResource FontUi}"
         TextElement.Foreground="{DynamicResource BrushOnSurface}"
         TextOptions.TextFormattingMode="Ideal"
@@ -55,8 +55,8 @@
     </Grid.RowDefinitions>
 
     <!-- ==================== Top app bar：持久连接状态 + 窗口控制 ==================== -->
-    <Border Grid.Row="0" Background="{StaticResource BrushSurface}"
-            BorderBrush="{StaticResource BrushOutlineVariant}" BorderThickness="0,0,0,1">
+    <Border Grid.Row="0" Background="{DynamicResource BrushSurface}"
+            BorderBrush="{DynamicResource BrushOutlineVariant}" BorderThickness="0,0,0,1">
       <Grid x:Name="TitleBar" Height="{StaticResource SizeAppBar}" Background="Transparent"
             MouseLeftButtonDown="TitleBar_MouseDown">
         <Grid.ColumnDefinitions>
@@ -78,20 +78,20 @@
           <Ellipse Width="8" Height="8" VerticalAlignment="Center">
             <Ellipse.Style>
               <Style TargetType="Ellipse">
-                <Setter Property="Fill" Value="{StaticResource BrushStatusOffline}" />
+                <Setter Property="Fill" Value="{DynamicResource BrushStatusOffline}" />
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding ConnectionState}" Value="connected">
-                    <Setter Property="Fill" Value="{StaticResource BrushStatusFocus}" />
+                    <Setter Property="Fill" Value="{DynamicResource BrushStatusFocus}" />
                   </DataTrigger>
                   <DataTrigger Binding="{Binding ConnectionState}" Value="reconnecting">
-                    <Setter Property="Fill" Value="{StaticResource BrushStatusBreak}" />
+                    <Setter Property="Fill" Value="{DynamicResource BrushStatusBreak}" />
                   </DataTrigger>
                 </Style.Triggers>
               </Style>
             </Ellipse.Style>
           </Ellipse>
           <TextBlock Text="{Binding ConnectionText}" Style="{DynamicResource M3BodyMedium}"
-                     Foreground="{StaticResource BrushOnSurfaceVariant}"
+                     Foreground="{DynamicResource BrushOnSurfaceVariant}"
                      VerticalAlignment="Center" Margin="8,0,0,0" />
         </StackPanel>
 
@@ -105,7 +105,7 @@
                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=controls:M3Button}}" />
           </controls:M3Button>
 
-          <Border Width="1" Height="24" Background="{StaticResource BrushOutlineVariant}" Margin="4,0" />
+          <Border Width="1" Height="24" Background="{DynamicResource BrushOutlineVariant}" Margin="4,0" />
 
           <controls:M3Button x:Name="MinimizeButton" Style="{StaticResource M3CaptionButton}"
                              ToolTip="最小化" AutomationProperties.Name="最小化" Click="Minimize_Click">
@@ -158,7 +158,7 @@
       </Border.Style>
       <StackPanel Orientation="Horizontal">
         <materialDesign:PackIcon Kind="AlertCircleOutline" Width="18" Height="18"
-                                 Foreground="{StaticResource BrushOnErrorContainer}"
+                                 Foreground="{DynamicResource BrushOnErrorContainer}"
                                  VerticalAlignment="Center" Margin="0,0,8,0" />
         <TextBlock Text="{Binding PersistentNoticeText}" Style="{StaticResource M3BannerText}" />
       </StackPanel>
@@ -195,13 +195,13 @@
           </controls:NavigationRail.ItemsSource>
         </controls:NavigationRail>
 
-        <Border Grid.Row="1" Background="{StaticResource BrushSurfaceContainerLow}" Padding="16,8">
-          <TextBlock Foreground="{StaticResource BrushOnSurfaceVariant}"
+        <Border Grid.Row="1" Background="{DynamicResource BrushSurfaceContainerLow}" Padding="16,8">
+          <TextBlock Foreground="{DynamicResource BrushOnSurfaceVariant}"
                      TextTrimming="CharacterEllipsis">
             <TextBlock.Style>
               <Style TargetType="TextBlock" BasedOn="{StaticResource M3BodySmall}">
                 <Setter Property="Text" Value="{Binding VersionText, StringFormat=版本 {0}}" />
-                <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+                <Setter Property="Foreground" Value="{DynamicResource BrushOnSurfaceVariant}" />
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding IsCollapsed, ElementName=NavRail}" Value="True">
                     <Setter Property="Text" Value="{Binding VersionText}" />
@@ -309,9 +309,9 @@
                             MouseLeave="AvatarButton_MouseLeave"
                             ToolTip="更换头像" AutomationProperties.Name="更换头像">
                       <Grid Width="64" Height="64">
-                        <Ellipse Fill="{StaticResource BrushPrimaryContainer}" />
+                        <Ellipse Fill="{DynamicResource BrushPrimaryContainer}" />
                         <TextBlock Text="{Binding MyAvatarInitial}"
-                                   Foreground="{StaticResource BrushOnPrimaryContainer}"
+                                   Foreground="{DynamicResource BrushOnPrimaryContainer}"
                                    FontSize="{StaticResource TypeTitleLargeSize}"
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -361,16 +361,16 @@
                     <Ellipse Width="10" Height="10" VerticalAlignment="Top" Margin="0,6,8,0">
                       <Ellipse.Style>
                         <Style TargetType="Ellipse">
-                          <Setter Property="Fill" Value="{StaticResource BrushStatusOffline}" />
+                          <Setter Property="Fill" Value="{DynamicResource BrushStatusOffline}" />
                           <Style.Triggers>
                             <DataTrigger Binding="{Binding IsPaused}" Value="True">
-                              <Setter Property="Fill" Value="{StaticResource BrushStatusBreak}" />
+                              <Setter Property="Fill" Value="{DynamicResource BrushStatusBreak}" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding ManualMode}" Value="focusing">
-                              <Setter Property="Fill" Value="{StaticResource BrushStatusFocus}" />
+                              <Setter Property="Fill" Value="{DynamicResource BrushStatusFocus}" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding ManualMode}" Value="invisible">
-                              <Setter Property="Fill" Value="{StaticResource BrushStatusOffline}" />
+                              <Setter Property="Fill" Value="{DynamicResource BrushStatusOffline}" />
                             </DataTrigger>
                           </Style.Triggers>
                         </Style>
@@ -518,7 +518,7 @@
                                   RenderOptions.BitmapScalingMode="HighQuality">
                             <Border.Style>
                               <Style TargetType="Border">
-                                <Setter Property="Background" Value="{StaticResource BrushPrimaryContainer}" />
+                                <Setter Property="Background" Value="{DynamicResource BrushPrimaryContainer}" />
                                 <Style.Triggers>
                                   <DataTrigger Binding="{Binding HasAvatar}" Value="True">
                                     <Setter Property="Background">
@@ -531,7 +531,7 @@
                               </Style>
                             </Border.Style>
                             <TextBlock Text="{Binding Initial}"
-                                       Foreground="{StaticResource BrushOnPrimaryContainer}"
+                                       Foreground="{DynamicResource BrushOnPrimaryContainer}"
                                        FontSize="{StaticResource TypeTitleMediumSize}"
                                        FontWeight="SemiBold"
                                        HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -556,14 +556,14 @@
                                          Margin="8,0,0,0" VerticalAlignment="Center">
                                 <TextBlock.Style>
                                   <Style TargetType="TextBlock" BasedOn="{StaticResource ItemSupporting}">
-                                    <Setter Property="Foreground" Value="{StaticResource BrushStatusOffline}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource BrushStatusOffline}" />
                                     <Setter Property="Visibility" Value="Collapsed" />
                                     <Style.Triggers>
                                       <DataTrigger Binding="{Binding IsOnline}" Value="False">
                                         <Setter Property="Visibility" Value="Visible" />
                                       </DataTrigger>
                                       <DataTrigger Binding="{Binding IsReconnecting}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource BrushStatusAway}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushStatusAway}" />
                                       </DataTrigger>
                                     </Style.Triggers>
                                   </Style>
@@ -588,13 +588,13 @@
                             <Ellipse Width="8" Height="8" Margin="0,0,6,0">
                               <Ellipse.Style>
                                 <Style TargetType="Ellipse">
-                                  <Setter Property="Fill" Value="{StaticResource BrushStatusFocus}" />
+                                  <Setter Property="Fill" Value="{DynamicResource BrushStatusFocus}" />
                                   <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsOnline}" Value="False">
-                                      <Setter Property="Fill" Value="{StaticResource BrushStatusOffline}" />
+                                      <Setter Property="Fill" Value="{DynamicResource BrushStatusOffline}" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsReconnecting}" Value="True">
-                                      <Setter Property="Fill" Value="{StaticResource BrushStatusAway}" />
+                                      <Setter Property="Fill" Value="{DynamicResource BrushStatusAway}" />
                                     </DataTrigger>
                                   </Style.Triggers>
                                 </Style>
@@ -667,7 +667,7 @@
     <!-- ==================== 成员详情（side sheet） ==================== -->
     <Grid x:Name="MemberDrawerOverlay" Grid.RowSpan="3" Background="Transparent"
           Opacity="0" Visibility="Collapsed">
-      <Border Background="{StaticResource BrushScrim}" Opacity="{StaticResource StateScrim}"
+      <Border Background="{DynamicResource BrushScrim}" Opacity="{StaticResource StateScrim}"
               MouseLeftButtonDown="MemberDrawerOverlay_MouseLeftButtonDown" />
       <Border x:Name="MemberDrawerPanel" Width="{StaticResource SizeSideSheet}"
               HorizontalAlignment="Right"
@@ -701,7 +701,7 @@
                       RenderOptions.BitmapScalingMode="HighQuality">
                 <Border.Style>
                   <Style TargetType="Border">
-                    <Setter Property="Background" Value="{StaticResource BrushPrimaryContainer}" />
+                    <Setter Property="Background" Value="{DynamicResource BrushPrimaryContainer}" />
                     <Style.Triggers>
                       <DataTrigger Binding="{Binding HasAvatar}" Value="True">
                         <Setter Property="Background">
@@ -714,7 +714,7 @@
                   </Style>
                 </Border.Style>
                 <TextBlock Text="{Binding Initial}"
-                           Foreground="{StaticResource BrushOnPrimaryContainer}"
+                           Foreground="{DynamicResource BrushOnPrimaryContainer}"
                            FontSize="{StaticResource TypeTitleMediumSize}" FontWeight="SemiBold"
                            HorizontalAlignment="Center" VerticalAlignment="Center">
                   <TextBlock.Style>
@@ -806,7 +806,7 @@
     <!-- ==================== 加入房间（dialog） ==================== -->
     <Grid x:Name="JoinOverlay" Grid.RowSpan="3" Background="Transparent"
           Visibility="{Binding IsJoinDialogOpen, Converter={StaticResource BoolToVisibility}}">
-      <Border Background="{StaticResource BrushScrim}" Opacity="{StaticResource StateScrim}"
+      <Border Background="{DynamicResource BrushScrim}" Opacity="{StaticResource StateScrim}"
               MouseLeftButtonDown="JoinOverlay_MouseLeftButtonDown" />
       <Border Style="{StaticResource M3DialogSurface}" Width="{StaticResource SizeDialogMax}"
               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
@@ -817,7 +817,7 @@
     <!-- ==================== 应用规则编辑（side sheet） ==================== -->
     <Grid x:Name="AppEditorOverlay" Grid.RowSpan="3" Background="Transparent"
           Opacity="0" Visibility="Collapsed">
-      <Border Background="{StaticResource BrushScrim}" Opacity="{StaticResource StateScrim}"
+      <Border Background="{DynamicResource BrushScrim}" Opacity="{StaticResource StateScrim}"
               MouseLeftButtonDown="AppEditorOverlay_MouseLeftButtonDown" />
       <Border x:Name="AppEditorPanel" Width="{StaticResource SizeSideSheet}"
               HorizontalAlignment="Right"

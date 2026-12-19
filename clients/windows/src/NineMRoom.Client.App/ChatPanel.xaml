@@ -29,7 +29,7 @@
                         Margin="0,0,8,4" VerticalAlignment="Bottom">
                   <Border.Style>
                     <Style TargetType="Border">
-                      <Setter Property="Background" Value="{StaticResource BrushPrimaryContainer}" />
+                      <Setter Property="Background" Value="{DynamicResource BrushPrimaryContainer}" />
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding IsOwn}" Value="True">
                           <Setter Property="Visibility" Value="Collapsed" />
@@ -45,7 +45,7 @@
                     </Style>
                   </Border.Style>
                   <TextBlock Text="{Binding Initial}"
-                             Foreground="{StaticResource BrushOnPrimaryContainer}"
+                             Foreground="{DynamicResource BrushOnPrimaryContainer}"
                              FontSize="{StaticResource TypeTitleSmallSize}" FontWeight="SemiBold"
                              HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock.Style>
@@ -63,11 +63,11 @@
                 <Border Grid.Column="1" MaxWidth="560" Padding="14,10" CornerRadius="12">
                   <Border.Style>
                     <Style TargetType="Border">
-                      <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+                      <Setter Property="Background" Value="{DynamicResource BrushSurfaceContainerHigh}" />
                       <Setter Property="HorizontalAlignment" Value="Left" />
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding IsOwn}" Value="True">
-                          <Setter Property="Background" Value="{StaticResource BrushPrimaryContainer}" />
+                          <Setter Property="Background" Value="{DynamicResource BrushPrimaryContainer}" />
                           <Setter Property="HorizontalAlignment" Value="Right" />
                         </DataTrigger>
                       </Style.Triggers>
@@ -78,10 +78,10 @@
                       <TextBlock Text="{Binding Name}">
                         <TextBlock.Style>
                           <Style TargetType="TextBlock" BasedOn="{StaticResource ItemSupporting}">
-                            <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+                            <Setter Property="Foreground" Value="{DynamicResource BrushOnSurfaceVariant}" />
                             <Style.Triggers>
                               <DataTrigger Binding="{Binding IsOwn}" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource BrushOnPrimaryContainer}" />
+                                <Setter Property="Foreground" Value="{DynamicResource BrushOnPrimaryContainer}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                               </DataTrigger>
                             </Style.Triggers>
@@ -94,10 +94,10 @@
                     <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,4,0,0">
                       <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
-                          <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+                          <Setter Property="Foreground" Value="{DynamicResource BrushOnSurface}" />
                           <Style.Triggers>
                             <DataTrigger Binding="{Binding IsOwn}" Value="True">
-                              <Setter Property="Foreground" Value="{StaticResource BrushOnPrimaryContainer}" />
+                              <Setter Property="Foreground" Value="{DynamicResource BrushOnPrimaryContainer}" />
                             </DataTrigger>
                           </Style.Triggers>
                         </Style>
@@ -112,7 +112,7 @@
                   <Border.Style>
                     <Style TargetType="Border">
                       <Setter Property="Visibility" Value="Collapsed" />
-                      <Setter Property="Background" Value="{StaticResource BrushPrimaryContainer}" />
+                      <Setter Property="Background" Value="{DynamicResource BrushPrimaryContainer}" />
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding IsOwn}" Value="True">
                           <Setter Property="Visibility" Value="Visible" />
@@ -128,7 +128,7 @@
                     </Style>
                   </Border.Style>
                   <TextBlock Text="{Binding Initial}"
-                             Foreground="{StaticResource BrushOnPrimaryContainer}"
+                             Foreground="{DynamicResource BrushOnPrimaryContainer}"
                              FontSize="{StaticResource TypeTitleSmallSize}" FontWeight="SemiBold"
                              HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock.Style>

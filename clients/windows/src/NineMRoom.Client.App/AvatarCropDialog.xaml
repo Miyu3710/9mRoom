@@ -8,7 +8,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        Foreground="{StaticResource BrushOnSurface}"
+        Foreground="{DynamicResource BrushOnSurface}"
         FontFamily="{StaticResource FontUi}"
         TextElement.Foreground="{DynamicResource BrushOnSurface}">
   <Border Style="{StaticResource M3DialogSurface}" Margin="16">
@@ -65,7 +65,7 @@
             <Grid.Clip>
               <EllipseGeometry Center="60,60" RadiusX="60" RadiusY="60" />
             </Grid.Clip>
-            <Border Background="{StaticResource BrushSurfaceContainerHigh}" />
+            <Border Background="{DynamicResource BrushSurfaceContainerHigh}" />
             <Image x:Name="PreviewImage" Stretch="UniformToFill" />
           </Grid>
 

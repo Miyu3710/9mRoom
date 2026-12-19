@@ -470,25 +470,54 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public bool UseLightTheme
+    public string ThemeMode
     {
-        get => ThemeService.IsLight(_settings.Theme);
+        get => ThemeService.NormalizeMode(_settings.Theme);
         set
         {
-            var theme = value ? "light" : "dark";
-            if (string.Equals(_settings.Theme, theme, StringComparison.OrdinalIgnoreCase))
+            var normalized = ThemeService.NormalizeMode(value);
+            if (string.Equals(_settings.Theme, normalized, StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
 
-            _settings.Theme = theme;
+            _settings.Theme = normalized;
             SettingsStore.Save(_settings);
+            ThemeService.ApplyLive(_settings.Theme);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(UseLightTheme));
+            OnPropertyChanged(nameof(IsSystemTheme));
+            OnPropertyChanged(nameof(IsLightTheme));
+            OnPropertyChanged(nameof(IsDarkTheme));
             OnPropertyChanged(nameof(ThemeRestartHint));
         }
     }
 
-    public string ThemeRestartHint => "主题在下次启动时生效";
+    public bool IsSystemTheme
+    {
+        get => ThemeMode == ThemeService.ModeSystem;
+        set { if (value) ThemeMode = ThemeService.ModeSystem; }
+    }
+
+    public bool IsLightTheme
+    {
+        get => ThemeMode == ThemeService.ModeLight;
+        set { if (value) ThemeMode = ThemeService.ModeLight; }
+    }
+
+    public bool IsDarkTheme
+    {
+        get => ThemeMode == ThemeService.ModeDark;
+        set { if (value) ThemeMode = ThemeService.ModeDark; }
+    }
+
+    public bool UseLightTheme
+    {
+        get => ThemeService.IsLight(_settings.Theme);
+        set => ThemeMode = value ? ThemeService.ModeLight : ThemeService.ModeDark;
+    }
+
+    public string ThemeRestartHint => "主题切换立即生效，无需重启；选择跟随系统将自动匹配 Windows 明暗设置。";
 
     public bool ShareMusic
     {

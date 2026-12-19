@@ -44,7 +44,7 @@
           <ItemsControl x:Name="LayoutItems" ItemsSource="{Binding LayoutBlocks}">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border BorderBrush="{StaticResource BrushOutlineVariant}" BorderThickness="0,0,0,1">
+                <Border BorderBrush="{DynamicResource BrushOutlineVariant}" BorderThickness="0,0,0,1">
                   <Grid MinHeight="64" Margin="0,4,0,4">
                     <Grid.Style>
                       <Style TargetType="Grid">
@@ -75,7 +75,7 @@
                             MouseMove="DragHandle_MouseMove"
                             MouseLeftButtonUp="DragHandle_MouseLeftButtonUp">
                       <materialDesign:PackIcon Kind="DragVertical" Width="20" Height="20"
-                                               Foreground="{StaticResource BrushOnSurfaceVariant}"
+                                               Foreground="{DynamicResource BrushOnSurfaceVariant}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
 
@@ -173,8 +173,8 @@
 
         <Popup x:Name="HelpPopup" PlacementTarget="{Binding ElementName=HelpButton}"
                Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-          <Border Background="{StaticResource BrushSurfaceContainerHigh}"
-                  BorderBrush="{StaticResource BrushOutlineVariant}" BorderThickness="1"
+          <Border Background="{DynamicResource BrushSurfaceContainerHigh}"
+                  BorderBrush="{DynamicResource BrushOutlineVariant}" BorderThickness="1"
                   CornerRadius="{StaticResource ShapeMedium}" Padding="16" Margin="0,6,0,0"
                   MaxWidth="520">
             <StackPanel>
