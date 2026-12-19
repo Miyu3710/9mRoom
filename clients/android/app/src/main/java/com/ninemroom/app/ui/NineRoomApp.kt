@@ -517,18 +517,10 @@ fun NineRoomApp(
     }
 
     availableUpdate?.let { update ->
-        UpdateAvailableDialog(
+        InAppUpdateDialog(
             currentVersion = currentVersion,
-            latestVersion = update.latestVersion,
-            onUpdate = {
-                availableUpdate = null
-                runCatching {
-                    context.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(update.releaseUrl)),
-                    )
-                }
-            },
-            onCancel = { availableUpdate = null },
+            info = update,
+            onDismiss = { availableUpdate = null },
             onNever = {
                 appSettings.ignoredUpdateVersion = update.latestVersion
                 appSettings.ignoredUpdateForAppVersion = currentVersion
