@@ -28,8 +28,8 @@
 
     <Popup x:Name="FontPopup" PlacementTarget="{Binding ElementName=FontBox}"
            Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-      <Border Background="{StaticResource BrushSurfaceContainerHigh}"
-              BorderBrush="{StaticResource BrushOutlineVariant}" BorderThickness="1"
+      <Border Background="{DynamicResource BrushSurfaceContainerHigh}"
+              BorderBrush="{DynamicResource BrushOutlineVariant}" BorderThickness="1"
               CornerRadius="{StaticResource ShapeMedium}" Padding="4" Margin="0,4,0,0">
         <ListBox x:Name="FontList" Width="260" Height="280"
                  Background="Transparent"

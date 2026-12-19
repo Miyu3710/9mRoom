@@ -43,7 +43,7 @@
 
           <Grid Width="56" Height="56" Margin="0,0,16,0">
             <Border CornerRadius="{StaticResource ShapeMedium}"
-                    Background="{StaticResource BrushPrimaryContainer}">
+                    Background="{DynamicResource BrushPrimaryContainer}">
               <Border.Style>
                 <Style TargetType="Border">
                   <Style.Triggers>
@@ -54,7 +54,7 @@
                 </Style>
               </Border.Style>
               <TextBlock Text="{Binding AppDraft.Initial}"
-                         Foreground="{StaticResource BrushOnPrimaryContainer}"
+                         Foreground="{DynamicResource BrushOnPrimaryContainer}"
                          FontSize="{StaticResource TypeHeadlineSmallSize}"
                          FontWeight="SemiBold"
                          HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -110,8 +110,8 @@
 
         <Popup x:Name="TemplateHelpPopup" PlacementTarget="{Binding ElementName=TemplateHelpButton}"
                Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-          <Border Background="{StaticResource BrushSurfaceContainerHigh}"
-                  BorderBrush="{StaticResource BrushOutlineVariant}" BorderThickness="1"
+          <Border Background="{DynamicResource BrushSurfaceContainerHigh}"
+                  BorderBrush="{DynamicResource BrushOutlineVariant}" BorderThickness="1"
                   CornerRadius="{StaticResource ShapeMedium}" Padding="16" Margin="0,6,0,0"
                   MaxWidth="420">
             <StackPanel>

@@ -21,7 +21,7 @@
 
     <TextBlock Text="输入服务端提供的房间号，并设置本次使用的昵称。"
                Style="{DynamicResource M3BodyMedium}"
-               Foreground="{StaticResource BrushOnSurfaceVariant}"
+               Foreground="{DynamicResource BrushOnSurfaceVariant}"
                TextWrapping="Wrap" />
 
     <TextBox Text="{Binding JoinRoomCode, UpdateSourceTrigger=PropertyChanged}"

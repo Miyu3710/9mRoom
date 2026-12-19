@@ -10,13 +10,15 @@ internal static class NativeTheme
     [DllImport("uxtheme.dll", EntryPoint = "#136")]
     private static extern void FlushMenuThemes();
 
-    public static void EnableDarkMenus()
+    public static void EnableDarkMenus() => SetDarkMenus(true);
+
+    public static void SetDarkMenus(bool dark)
     {
         try
         {
             if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 18362))
             {
-                SetPreferredAppMode(2); // ForceDark
+                SetPreferredAppMode(dark ? 2 : 0); // 2 = ForceDark, 0 = Default/Light
                 FlushMenuThemes();
             }
         }

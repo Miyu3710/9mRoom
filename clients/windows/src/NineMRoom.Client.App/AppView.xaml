@@ -161,7 +161,7 @@
 
                   <Grid Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center">
                     <Border CornerRadius="{StaticResource ShapeSmall}"
-                            Background="{StaticResource BrushPrimaryContainer}">
+                            Background="{DynamicResource BrushPrimaryContainer}">
                       <Border.Style>
                         <Style TargetType="Border">
                           <Style.Triggers>
@@ -172,7 +172,7 @@
                         </Style>
                       </Border.Style>
                       <TextBlock Text="{Binding Initial}"
-                                 Foreground="{StaticResource BrushOnPrimaryContainer}"
+                                 Foreground="{DynamicResource BrushOnPrimaryContainer}"
                                  FontSize="{StaticResource TypeTitleMediumSize}"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -182,7 +182,7 @@
 
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,4,0">
                     <TextBlock Text="{Binding DisplayName}" Style="{StaticResource ItemTitle}"
-                               Foreground="{StaticResource BrushOnSurface}"
+                               Foreground="{DynamicResource BrushOnSurface}"
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding CategoryDisplayName}" Style="{StaticResource ItemSupporting}"
                                Margin="0,2,0,0" />

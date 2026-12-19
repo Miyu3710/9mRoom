@@ -1,100 +1,138 @@
 using System.Windows;
+using System.Windows.Media;
 using MaterialDesignThemes.Wpf;
+using Microsoft.Win32;
+using MediaColor = System.Windows.Media.Color;
+using WpfApplication = System.Windows.Application;
 
 namespace NineMRoom.Client.App;
 
 public static class ThemeService
 {
-    public static bool IsLight(string? theme) =>
-        string.Equals(theme, "light", StringComparison.OrdinalIgnoreCase);
+    public const string ModeSystem = "system";
+    public const string ModeLight = "light";
+    public const string ModeDark = "dark";
 
-    public static void Apply(string? theme)
+    private static readonly Uri DarkTokensUri = new("pack://application:,,,/Themes/Tokens.xaml", UriKind.Absolute);
+    private static readonly Uri LightTokensUri = new("pack://application:,,,/Themes/TokensLight.xaml", UriKind.Absolute);
+
+    private static ResourceDictionary? _tokenDictionary;
+
+    public static bool IsCurrentLight { get; private set; }
+
+    public static string NormalizeMode(string? mode) => mode?.Trim().ToLowerInvariant() switch
     {
-        var light = IsLight(theme);
-        // The BundledTheme in App.xaml provides a valid default palette. Only
-        // replace it through PaletteHelper when explicitly switching to light.
-        if (light)
+        ModeLight => ModeLight,
+        ModeDark => ModeDark,
+        _ => ModeSystem,
+    };
+
+    public static bool IsSystemLight()
+    {
+        try
         {
-            try
+            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            if (key?.GetValue("AppsUseLightTheme") is int value)
             {
-                var palette = new PaletteHelper();
-                var current = palette.GetTheme();
-                current.SetBaseTheme(BaseTheme.Light);
-                palette.SetTheme(current);
+                return value != 0;
             }
-            catch (Exception ex)
+        }
+        catch
+        {
+        }
+
+        return false;
+    }
+
+    public static bool IsLight(string? themeMode) => NormalizeMode(themeMode) switch
+    {
+        ModeLight => true,
+        ModeDark => false,
+        _ => IsSystemLight(),
+    };
+
+    public static void Apply(string? themeMode)
+    {
+        var dictionaries = WpfApplication.Current.Resources.MergedDictionaries;
+        if (_tokenDictionary is null)
+        {
+            _tokenDictionary = new ResourceDictionary { Source = DarkTokensUri };
+            // BAML-loaded SolidColorBrushes are frozen; replace them with mutable instances
+            // before M3 styles and views resolve them so in-place Color updates repaint live.
+            var keys = _tokenDictionary.Keys.Cast<object>().ToList();
+            foreach (var key in keys)
             {
-                LogService.Write($"theme palette failed: {ex.Message}");
+                if (key is string s && s.StartsWith("Brush", StringComparison.Ordinal)
+                    && _tokenDictionary[key] is SolidColorBrush b && b.IsFrozen)
+                {
+                    _tokenDictionary[key] = new SolidColorBrush(b.Color);
+                }
+            }
+
+            dictionaries.Add(_tokenDictionary);
+            dictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Themes/M3.xaml", UriKind.Absolute)
+            });
+        }
+
+        ApplyLive(themeMode);
+    }
+
+    public static void ApplyLive(string? themeMode)
+    {
+        var light = IsLight(themeMode);
+        IsCurrentLight = light;
+
+        NativeTheme.SetDarkMenus(!light);
+        if (WpfApplication.Current is not null)
+        {
+            foreach (Window win in WpfApplication.Current.Windows)
+            {
+                WindowBackdrop.SetDarkMode(win, !light);
             }
         }
 
-        // Merge order matters: semantic tokens first, then the M3 component
-        // library that consumes them. Tokens use DynamicResource inside the
-        // component dictionaries so the light palette is not overwritten.
-        var dictionaries = System.Windows.Application.Current.Resources.MergedDictionaries;
-        dictionaries.Add(new ResourceDictionary
+        try
         {
-            Source = new Uri(
-                light
-                    ? "pack://application:,,,/Themes/TokensLight.xaml"
-                    : "pack://application:,,,/Themes/Tokens.xaml",
-                UriKind.Absolute)
-        });
-        dictionaries.Add(new ResourceDictionary
+            var palette = new PaletteHelper();
+            var current = palette.GetTheme();
+            current.SetBaseTheme(light ? BaseTheme.Light : BaseTheme.Dark);
+            palette.SetTheme(current);
+        }
+        catch (Exception ex)
         {
-            Source = new Uri("pack://application:,,,/Themes/M3.xaml", UriKind.Absolute)
-        });
-
-        // 组件库只用于 PackIcon 与基础主题；控件模板为项目内的 M3 实现。
-    }
-
-    /// <summary>
-    /// Outlined text field 的基样式来自 MaterialDesignThemes。资源字典里的 Style 在加载后
-    /// 会密封，不能直接改 BasedOn，因此按“组件库基样式 + 项目覆盖”重建一份并替换资源键。
-    /// </summary>
-    private static void RebuildComponentStyles()
-    {
-        var resources = System.Windows.Application.Current.Resources;
-        var textBox = Rebuild("M3TextBox", resources["MaterialDesignOutlinedTextBox"] as Style);
-        var combo = Rebuild("M3ComboBox", resources["MaterialDesignOutlinedComboBox"] as Style);
-        Rebuild("M3TextBoxCompact", textBox);
-        Rebuild("M3SearchField", textBox);
-        RebuildImplicit(typeof(System.Windows.Controls.TextBox), textBox);
-        RebuildImplicit(typeof(System.Windows.Controls.ComboBox), combo);
-    }
-
-    private static Style? Rebuild(string key, Style? baseStyle)
-    {
-        var resources = System.Windows.Application.Current.Resources;
-        if (baseStyle is null || resources[key] is not Style own)
-        {
-            LogService.Write($"component base style missing: {key}");
-            return null;
+            LogService.Write($"theme palette update failed: {ex.Message}");
         }
 
-        var style = new Style(own.TargetType, baseStyle);
-        foreach (var setter in own.Setters.OfType<Setter>())
-        {
-            style.Setters.Add(new Setter(setter.Property, setter.Value));
-        }
-
-        foreach (var trigger in own.Triggers)
-        {
-            style.Triggers.Add(trigger);
-        }
-
-        resources[key] = style;
-        return style;
-    }
-
-    private static void RebuildImplicit(Type targetType, Style? baseStyle)
-    {
-        if (baseStyle is null)
+        if (_tokenDictionary is null)
         {
             return;
         }
 
-        var style = new Style(targetType, baseStyle);
-        System.Windows.Application.Current.Resources[targetType] = style;
+        var source = new ResourceDictionary { Source = light ? LightTokensUri : DarkTokensUri };
+        foreach (var key in source.Keys.Cast<object>().ToList())
+        {
+            if (key is not string name)
+            {
+                continue;
+            }
+
+            if (name.StartsWith("Color", StringComparison.Ordinal) && source[key] is MediaColor color)
+            {
+                _tokenDictionary[key] = color;
+            }
+            else if (name.StartsWith("Brush", StringComparison.Ordinal) && source[key] is SolidColorBrush srcBrush)
+            {
+                if (_tokenDictionary.Contains(key) && _tokenDictionary[key] is SolidColorBrush existing && !existing.IsFrozen)
+                {
+                    existing.Color = srcBrush.Color;
+                }
+                else
+                {
+                    _tokenDictionary[key] = new SolidColorBrush(srcBrush.Color);
+                }
+            }
+        }
     }
 }

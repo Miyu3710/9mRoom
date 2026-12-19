@@ -9,7 +9,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        Foreground="{StaticResource BrushOnSurface}"
+        Foreground="{DynamicResource BrushOnSurface}"
         FontFamily="{StaticResource FontUi}"
         TextElement.Foreground="{DynamicResource BrushOnSurface}"
         TextOptions.TextFormattingMode="Ideal"

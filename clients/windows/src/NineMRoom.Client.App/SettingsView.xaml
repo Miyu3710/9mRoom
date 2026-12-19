@@ -29,7 +29,7 @@
 
     <StackPanel Grid.Row="0" Margin="0,0,28,8">
       <TextBlock Text="设置" Style="{StaticResource PageTitle}" />
-      <TextBlock Text="所有开关都会立即保存并生效；主题切换需要重启应用。"
+      <TextBlock Text="所有开关与主题切换都会立即保存并实时生效。"
                  Style="{StaticResource PageSupporting}" />
     </StackPanel>
 
@@ -43,10 +43,35 @@
     <ColumnDefinition Width="Auto" />
   </Grid.ColumnDefinitions>
   <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-    <TextBlock Text="使用浅色主题" Style="{StaticResource ValueText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+    <TextBlock Text="主题模式" Style="{StaticResource ValueText}" VerticalAlignment="Center" TextWrapping="Wrap" />
     <controls:InfoHint Text="{Binding ThemeRestartHint}" Margin="4,0,0,0" VerticalAlignment="Center" />
   </StackPanel>
-  <CheckBox Grid.Column="1" Style="{StaticResource M3Switch}" IsChecked="{Binding UseLightTheme}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="使用浅色主题" />
+  <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+    <controls:M3SegmentedButton GroupName="ThemeModePicker" Position="First"
+                                IsChecked="{Binding IsSystemTheme, Mode=TwoWay}"
+                                AutomationProperties.Name="跟随系统">
+      <StackPanel Orientation="Horizontal">
+        <materialDesign:PackIcon Kind="ThemeLightDark" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <TextBlock Text="跟随系统" VerticalAlignment="Center" />
+      </StackPanel>
+    </controls:M3SegmentedButton>
+    <controls:M3SegmentedButton GroupName="ThemeModePicker" Position="Middle"
+                                IsChecked="{Binding IsLightTheme, Mode=TwoWay}"
+                                AutomationProperties.Name="浅色">
+      <StackPanel Orientation="Horizontal">
+        <materialDesign:PackIcon Kind="WhiteBalanceSunny" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <TextBlock Text="浅色" VerticalAlignment="Center" />
+      </StackPanel>
+    </controls:M3SegmentedButton>
+    <controls:M3SegmentedButton GroupName="ThemeModePicker" Position="Last"
+                                IsChecked="{Binding IsDarkTheme, Mode=TwoWay}"
+                                AutomationProperties.Name="深色">
+      <StackPanel Orientation="Horizontal">
+        <materialDesign:PackIcon Kind="WeatherNight" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <TextBlock Text="深色" VerticalAlignment="Center" />
+      </StackPanel>
+    </controls:M3SegmentedButton>
+  </StackPanel>
 </Grid>
         <Border Style="{StaticResource M3Divider}" Margin="0,12,0,0" />
 

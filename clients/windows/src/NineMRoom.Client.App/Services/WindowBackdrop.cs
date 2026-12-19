@@ -20,8 +20,7 @@ internal static class WindowBackdrop
             return;
         }
 
-        var dark = 1;
-        DwmSetWindowAttribute(handle, DwmwaUseImmersiveDarkMode, ref dark, sizeof(int));
+        SetDarkMode(window, !ThemeService.IsCurrentLight);
 
         var corner = DwmWindowCornerRound;
         DwmSetWindowAttribute(handle, DwmwaWindowCornerPreference, ref corner, sizeof(int));
@@ -36,6 +35,18 @@ internal static class WindowBackdrop
         }
 
         TryAcrylic(handle);
+    }
+
+    public static void SetDarkMode(Window window, bool dark)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        if (handle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        var flag = dark ? 1 : 0;
+        DwmSetWindowAttribute(handle, DwmwaUseImmersiveDarkMode, ref flag, sizeof(int));
     }
 
     private static void TryAcrylic(IntPtr handle)

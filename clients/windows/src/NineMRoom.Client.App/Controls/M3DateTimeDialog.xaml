@@ -13,7 +13,7 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         FontFamily="{StaticResource FontUi}"
-        Foreground="{StaticResource BrushOnSurface}"
+        Foreground="{DynamicResource BrushOnSurface}"
         TextElement.Foreground="{DynamicResource BrushOnSurface}"
         TextOptions.TextFormattingMode="Ideal"
         UseLayoutRounding="True"
@@ -29,7 +29,7 @@
       <Setter Property="Margin" Value="2" />
       <Setter Property="FontSize" Value="{DynamicResource TypeBodyMediumSize}" />
       <Setter Property="FontWeight" Value="Normal" />
-      <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+      <Setter Property="Foreground" Value="{DynamicResource BrushOnSurface}" />
       <Setter Property="controls:M3Button.CornerRadius" Value="{StaticResource ShapeSmall}" />
     </Style>
   </Window.Resources>
@@ -99,16 +99,16 @@
                 <Style TargetType="{x:Type controls:M3Button}" BasedOn="{StaticResource M3DateDayButton}">
                   <Style.Triggers>
                     <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
-                      <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+                      <Setter Property="Foreground" Value="{DynamicResource BrushOnSurfaceVariant}" />
                       <Setter Property="Opacity" Value="0.45" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsToday}" Value="True">
-                      <Setter Property="BorderBrush" Value="{StaticResource BrushPrimary}" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource BrushPrimary}" />
                       <Setter Property="BorderThickness" Value="1" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                      <Setter Property="Background" Value="{StaticResource BrushPrimary}" />
-                      <Setter Property="Foreground" Value="{StaticResource BrushOnPrimary}" />
+                      <Setter Property="Background" Value="{DynamicResource BrushPrimary}" />
+                      <Setter Property="Foreground" Value="{DynamicResource BrushOnPrimary}" />
                       <Setter Property="BorderThickness" Value="0" />
                     </DataTrigger>
                   </Style.Triggers>

@@ -72,7 +72,7 @@
         <ItemsControl ItemsSource="{Binding Todos}">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border BorderBrush="{StaticResource BrushOutlineVariant}" BorderThickness="0,0,0,1">
+              <Border BorderBrush="{DynamicResource BrushOutlineVariant}" BorderThickness="0,0,0,1">
                 <Grid Margin="0,12,0,12">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -113,7 +113,7 @@
                                   </TextDecorationCollection>
                                 </Setter.Value>
                               </Setter>
-                              <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+                              <Setter Property="Foreground" Value="{DynamicResource BrushOnSurfaceVariant}" />
                             </DataTrigger>
                           </Style.Triggers>
                         </Style>
@@ -304,10 +304,10 @@
                           </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="删除待办" Tag="{Binding}" Click="RemoveTodo_Click"
-                                  Foreground="{StaticResource BrushError}">
+                                  Foreground="{DynamicResource BrushError}">
                           <MenuItem.Icon>
                             <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18"
-                                                     Foreground="{StaticResource BrushError}" />
+                                                     Foreground="{DynamicResource BrushError}" />
                           </MenuItem.Icon>
                         </MenuItem>
                       </ContextMenu>
