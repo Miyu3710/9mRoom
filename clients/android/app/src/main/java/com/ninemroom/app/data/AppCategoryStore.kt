@@ -23,6 +23,8 @@ val defaultAppCategories = listOf(
     AppCategory("media", "影音", "", builtIn = true),
     AppCategory("game", "游戏", "", builtIn = true),
     AppCategory("browsing", "浏览", "", builtIn = true),
+    AppCategory("social", "社交", "", builtIn = true),
+    AppCategory("life", "生活", "", builtIn = true),
     AppCategory("other", "其他", "", builtIn = true),
 )
 
@@ -38,6 +40,20 @@ class AppCategoryStore(context: Context) {
         if (!initialized) {
             _categories.value = defaultAppCategories
             persist()
+            var changed = false
+            val list = _categories.value.toMutableList()
+            for ((id, name) in listOf("social" to "社交", "life" to "生活")) {
+                if (list.none { it.id == id }) {
+                    val otherIdx = list.indexOfFirst { it.id == "other" }
+                    val item = AppCategory(id, name, "", builtIn = true)
+                    if (otherIdx >= 0) list.add(otherIdx, item) else list.add(item)
+                    changed = true
+                }
+            }
+            if (changed) {
+                _categories.value = list
+                persist()
+            }
             preferences.edit().putBoolean("initialized", true).apply()
         } else {
             if (!preferences.getBoolean("category_templates_cleared", false)) {
@@ -49,6 +65,20 @@ class AppCategoryStore(context: Context) {
                     }
                 }
                 preferences.edit().putBoolean("category_templates_cleared", true).apply()
+                persist()
+            }
+            var changed = false
+            val list = _categories.value.toMutableList()
+            for ((id, name) in listOf("social" to "社交", "life" to "生活")) {
+                if (list.none { it.id == id }) {
+                    val otherIdx = list.indexOfFirst { it.id == "other" }
+                    val item = AppCategory(id, name, "", builtIn = true)
+                    if (otherIdx >= 0) list.add(otherIdx, item) else list.add(item)
+                    changed = true
+                }
+            }
+            if (changed) {
+                _categories.value = list
                 persist()
             }
             preferences.edit().putBoolean("initialized", true).apply()

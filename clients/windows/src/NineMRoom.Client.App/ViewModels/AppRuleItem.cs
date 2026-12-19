@@ -6,7 +6,7 @@ public sealed class AppRuleItem : ObservableObject
 {
     public static readonly string[] Categories =
     {
-        "coding", "writing", "reading", "meeting", "media", "game", "browsing", "other"
+        "coding", "writing", "reading", "meeting", "media", "game", "browsing", "social", "life", "other"
     };
 
     private readonly Action _changed;

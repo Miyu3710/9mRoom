@@ -1946,6 +1946,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 AddLoadedCategory(id, name, string.Empty, true);
             }
         }
+        else
+        {
+            foreach (var (id, name) in new[] { ("social", "社交"), ("life", "生活") })
+            {
+                if (!_appCategoryMap.ContainsKey(id))
+                {
+                    AddLoadedCategory(id, name, string.Empty, true);
+                }
+            }
+        }
 
         UpdateAppCategoryDisplayNames();
     }
@@ -1977,6 +1987,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ("media", "媒体"),
         ("game", "游戏"),
         ("browsing", "浏览"),
+        ("social", "社交"),
+        ("life", "生活"),
         ("other", "其他")
     };
 
