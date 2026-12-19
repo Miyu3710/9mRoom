@@ -59,6 +59,7 @@ import com.ninemroom.app.data.ConnectionStatus
 import com.ninemroom.app.data.ThemeMode
 import com.ninemroom.app.data.UpdateChecker
 import com.ninemroom.app.data.UpdateInfo
+import com.ninemroom.app.ui.InAppUpdateDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -412,25 +413,10 @@ fun SettingsScreen(
     }
 
     updateInfo?.let { info ->
-        AlertDialog(
-            onDismissRequest = { updateInfo = null },
-            title = { Text("发现新版本") },
-            text = { Text("最新版本 ${info.latestVersion}\n\n是否前往 GitHub Releases 下载 APK？") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        updateInfo = null
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse(info.releaseUrl)),
-                            )
-                        }
-                    },
-                ) { Text("前往下载") }
-            },
-            dismissButton = {
-                TextButton(onClick = { updateInfo = null }) { Text("稍后") }
-            },
+        InAppUpdateDialog(
+            currentVersion = currentVersion,
+            info = info,
+            onDismiss = { updateInfo = null },
         )
     }
 
