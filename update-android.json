@@ -1,10 +1,10 @@
 {
   "platform": "android",
-  "version": "1.1.6",
-  "tag": "android-v1.1.6",
-  "release": "https://github.com/Miyu3710/9mRoom/releases/tag/android-v1.1.6",
+  "version": "1.1.7",
+  "tag": "android-v1.1.7",
+  "release": "https://github.com/Miyu3710/9mRoom/releases/tag/android-v1.1.7",
   "android": {
-    "asset": "9mRoom-Android-1.1.6.apk",
-    "sha256": "57D2DA62C4621025D6091687818771AE47980C09CA3655E782B2C7B914748316"
+    "asset": "9mRoom-Android-1.1.7.apk",
+    "sha256": "09C2D51F59DB5A81621C22C1B5AF77821BB6CE99BBF9AB62ADB62B6ACBBE7D13"
   }
 }
