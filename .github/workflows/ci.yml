@@ -1,0 +1,79 @@
+name: CI Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'update*.json'
+      - 'docs/**'
+      - '**.md'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'update*.json'
+      - 'docs/**'
+      - '**.md'
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Generate M3 theme tokens
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\design\generate-tokens.ps1
+
+      - name: Build Windows App & CLI
+        shell: pwsh
+        run: |
+          dotnet build .\clients\windows\src\NineMRoom.Client.App\NineMRoom.Client.App.csproj -c Release
+          dotnet build .\clients\windows\src\NineMRoom.Client.Cli\NineMRoom.Client.Cli.csproj -c Release
+
+  build-server:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Server
+        run: dotnet build server/NineMRoom.Server.csproj -c Release
+
+  build-android:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Compile Android Kotlin & Run Unit Tests
+        working-directory: clients/android
+        run: gradle compileDebugKotlin testDebugUnitTest --no-daemon
