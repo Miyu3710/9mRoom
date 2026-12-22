@@ -61,6 +61,7 @@ data class RoomUiState(
     val error: String? = null,
     val showMain: Boolean = false,
     val keepOnline: Boolean = true,
+    val keepAliveOnSwipe: Boolean = false,
     val overlayEnabled: Boolean = true,
     val notifyRoomEvents: Boolean = true,
     val notifyFocusDone: Boolean = true,
@@ -119,6 +120,7 @@ class RoomController(
             roomName = initialRoomName,
             displayName = settings.displayName,
             keepOnline = settings.keepOnline,
+            keepAliveOnSwipe = settings.keepAliveOnSwipe,
             overlayEnabled = settings.overlayEnabled,
             notifyRoomEvents = settings.notifyRoomEvents,
             notifyFocusDone = settings.notifyFocusDone,
@@ -675,6 +677,11 @@ class RoomController(
         settings.keepOnline = enabled
         _state.update { it.copy(keepOnline = enabled) }
         refreshServiceState()
+    }
+
+    fun setKeepAliveOnSwipe(enabled: Boolean) {
+        settings.keepAliveOnSwipe = enabled
+        _state.update { it.copy(keepAliveOnSwipe = enabled) }
     }
 
     fun setOverlayEnabled(enabled: Boolean) {

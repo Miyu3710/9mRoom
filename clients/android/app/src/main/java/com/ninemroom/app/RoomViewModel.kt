@@ -30,6 +30,8 @@ class RoomViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setKeepOnline(enabled: Boolean) = controller.setKeepOnline(enabled)
 
+    fun setKeepAliveOnSwipe(enabled: Boolean) = controller.setKeepAliveOnSwipe(enabled)
+
     fun setOverlayEnabled(enabled: Boolean) = controller.setOverlayEnabled(enabled)
 
     fun setOverlayOpacity(value: Float) = controller.setOverlayOpacity(value)

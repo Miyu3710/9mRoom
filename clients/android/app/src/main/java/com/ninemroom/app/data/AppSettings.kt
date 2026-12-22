@@ -32,6 +32,10 @@ class AppSettings(context: Context) {
         get() = preferences.getBoolean("keep_online", true)
         set(value) = preferences.edit().putBoolean("keep_online", value).apply()
 
+    var keepAliveOnSwipe: Boolean
+        get() = preferences.getBoolean("keep_alive_on_swipe", false)
+        set(value) = preferences.edit().putBoolean("keep_alive_on_swipe", value).apply()
+
     var overlayEnabled: Boolean
         get() = preferences.getBoolean("overlay_enabled", true)
         set(value) = preferences.edit().putBoolean("overlay_enabled", value).apply()

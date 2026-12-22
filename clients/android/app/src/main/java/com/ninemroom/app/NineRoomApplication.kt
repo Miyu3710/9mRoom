@@ -1,5 +1,6 @@
 package com.ninemroom.app
 
+import android.app.ActivityManager
 import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -7,6 +8,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
+import android.os.Build
+import android.os.Process
 import androidx.core.content.ContextCompat
 import com.ninemroom.app.data.AppCategoryStore
 import com.ninemroom.app.data.AppRuleStore
@@ -45,8 +48,26 @@ class NineRoomApplication : Application() {
         }
     }
 
+    private fun isMainProcess(): Boolean {
+        val processName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            getProcessName()
+        } else {
+            val pid = Process.myPid()
+            runCatching {
+                getSystemService(ActivityManager::class.java)
+                    ?.runningAppProcesses
+                    ?.firstOrNull { it.pid == pid }
+                    ?.processName
+            }.getOrNull()
+        }
+        return processName.isNullOrBlank() || processName == packageName
+    }
+
     override fun onCreate() {
         super.onCreate()
+        // MediaListenerService 运行在极轻独立进程 :media 中，避免系统通知唤醒主进程及自动连接
+        if (!isMainProcess()) return
+
         todoStore = TodoStore(this)
         appRuleStore = AppRuleStore(this)
         appCategoryStore = AppCategoryStore(this)

@@ -395,6 +395,7 @@ fun NineRoomApp(
                             displayName = state.displayName,
                             connection = state.status,
                             keepOnline = state.keepOnline,
+                            keepAliveOnSwipe = state.keepAliveOnSwipe,
                             overlayEnabled = state.overlayEnabled,
                             notifyRoomEvents = state.notifyRoomEvents,
                             notifyFocusDone = state.notifyFocusDone,
@@ -411,6 +412,7 @@ fun NineRoomApp(
                             overlaySize = state.overlaySize,
                             overlayMargin = state.overlayMargin,
                             onKeepOnlineChange = roomViewModel::setKeepOnline,
+                            onKeepAliveOnSwipeChange = roomViewModel::setKeepAliveOnSwipe,
                             onOverlayChange = { enabled ->
                                 roomViewModel.setOverlayEnabled(enabled)
                                 if (enabled &&

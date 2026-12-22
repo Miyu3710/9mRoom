@@ -79,10 +79,34 @@ class PresenceService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_DISCONNECT_AND_EXIT) {
+            disconnectAndStop()
+            return START_NOT_STICKY
+        }
         waitForConnection = intent?.getBooleanExtra(EXTRA_WAIT_FOR_CONNECTION, false) == true
         startObserving()
         updateOverlay((application as NineRoomApplication).roomController.state.value)
-        return START_STICKY
+        return START_NOT_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val app = application as NineRoomApplication
+        val isFocusing = app.focusTimer.state.value.running
+        if (!isFocusing && !settings.keepAliveOnSwipe) {
+            disconnectAndStop()
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
+    private fun disconnectAndStop() {
+        waitForConnection = false
+        collectJob?.cancel()
+        collectJob = null
+        (application as NineRoomApplication).roomController.disconnect()
+        setWakeLock(false)
+        removeOverlay()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     private fun startObserving() {
@@ -116,6 +140,7 @@ class PresenceService : Service() {
         setWakeLock(false)
         saveOverlayPosition()
         removeOverlay()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 
@@ -602,7 +627,11 @@ class PresenceService : Service() {
 
     companion object {
         const val EXTRA_WAIT_FOR_CONNECTION = "wait_for_connection"
+        const val ACTION_DISCONNECT_AND_EXIT = "com.ninemroom.app.action.DISCONNECT_AND_EXIT"
 
         fun intent(context: Context): Intent = Intent(context, PresenceService::class.java)
+
+        fun disconnectAndExitIntent(context: Context): Intent =
+            Intent(context, PresenceService::class.java).setAction(ACTION_DISCONNECT_AND_EXIT)
     }
 }
