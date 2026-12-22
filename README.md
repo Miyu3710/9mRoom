@@ -4,15 +4,15 @@
 以低打扰的方式同步到一个房间里，让远程自习也有同桌感。
 
 - **服务端**：Linux + Docker 部署，负责账号、房间、状态同步与时长统计
-- **客户端**：Windows 与 Android 两端，共用一套视觉语言
-- **状态来源**：前台应用类别 + 系统音乐（Windows SMTC / Android MediaSession）+ 自习计时
+- **客户端**：Windows 与 Android 两端，共用一套视觉语言，支持跟随系统 / 浅色 / 深色实时切换
+- **状态来源**：前台应用智能分类（双端共享词库）+ 系统音乐（Windows SMTC / Android MediaSession）+ 自习计时
 - **状态展示**：可编排的「同步列表」——应用、音乐、待办、计时器、自定义文本与脚本，自由排序与模板
 
 > 当前 Windows / Android 客户端与服务端（SQLite 房间 / 管理员、聊天、状态同步）均已可用。
-> Windows 1.2.0 已完成 Material Design 3 重构，安装包改为 per-machine / x64。
-> 下载与版本历史：[Windows](https://github.com/Miyu3710/9mRoom/releases/tag/windows-v1.2.0) ·
+> Windows 已完成 Material Design 3 重构，支持深浅色/跟随系统主题实时切换，安装包为 per-machine / x64 MSI；Android 支持应用内更新（SHA-256 校验）与共享应用词库智能分类。
+> 下载与版本历史：[Windows](https://github.com/Miyu3710/9mRoom/releases/tag/windows-v1.2.2) ·
 > [Linux 服务端](https://github.com/Miyu3710/9mRoom/releases/tag/server-v1.2.0) ·
-> [Android](https://github.com/Miyu3710/9mRoom/releases/tag/android-v1.1.6)
+> [Android](https://github.com/Miyu3710/9mRoom/releases/tag/android-v1.1.7)
 > 先读 [Structure.md](Structure.md) 了解目录，再看 [docs/development-approach.md](docs/development-approach.md) 了解开发思路。
 > Windows 端待办与功能提议见 [ToDo.md](ToDo.md)，用户提出的问题与需求见 [Fix.md](Fix.md)。
 
@@ -48,11 +48,11 @@ docker compose up -d --build
 
 ## 安装 Windows 客户端
 
-当前版本：**1.2.0**（`windows-v1.2.0`）
+当前版本：**1.2.2**（`windows-v1.2.2`）
 
-- 安装包：`9mRoom-Setup-1.2.0.msi`
+- 安装包：`9mRoom-Setup-1.2.2.msi`
 - per-machine 安装，需要管理员权限（UAC）
-- 默认安装到 `Program Files`，安装向导保留自定义路径页
+- 默认安装到 `Program Files`，安装向导保留自定义路径页，覆盖升级自动保留原安装目录
 - 安装 / 卸载都由 Windows Installer 以管理员令牌执行，不再依赖普通用户修改 `D:\Config.Msi`
 - 仅提供 MSI，不发布便携版
 - 当前为未签名构建，SmartScreen 可能提示“未知发布者”

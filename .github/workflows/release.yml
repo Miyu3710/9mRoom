@@ -1,0 +1,405 @@
+name: Release 9mRoom
+
+on:
+  push:
+    tags:
+      - 'windows-v*'
+      - 'android-v*'
+      - 'server-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. windows-v1.2.2, android-v1.1.7, server-v1.2.1)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      channel: ${{ steps.meta.outputs.channel }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Resolve release channel and version
+        id: meta
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          case "$TAG" in
+            windows-v*)
+              echo "channel=windows" >> "$GITHUB_OUTPUT"
+              echo "version=${TAG#windows-v}" >> "$GITHUB_OUTPUT"
+              ;;
+            android-v*)
+              echo "channel=android" >> "$GITHUB_OUTPUT"
+              echo "version=${TAG#android-v}" >> "$GITHUB_OUTPUT"
+              ;;
+            server-v*)
+              echo "channel=server" >> "$GITHUB_OUTPUT"
+              echo "version=${TAG#server-v}" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Unsupported tag format: $TAG" >&2
+              exit 1
+              ;;
+          esac
+
+  release-windows:
+    needs: resolve
+    if: needs.resolve.outputs.channel == 'windows'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install WiX 5 and UI extension
+        shell: pwsh
+        run: |
+          dotnet tool install wix --version 5.0.2 --tool-path .tools/wix5
+          .\.tools\wix5\wix.exe extension add -g WixToolset.UI.wixext/5.0.2
+
+      - name: Generate M3 theme tokens
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\design\generate-tokens.ps1
+
+      - name: Publish Windows client & build MSI
+        id: build
+        shell: pwsh
+        run: |
+          $ver = "${{ needs.resolve.outputs.version }}"
+          $tag = "${{ needs.resolve.outputs.tag }}"
+          $root = (Get-Location).Path
+          $dist = Join-Path $root 'dist'
+          $publish = Join-Path $dist 'publish'
+          New-Item -ItemType Directory -Force -Path $publish | Out-Null
+
+          dotnet publish .\clients\windows\src\NineMRoom.Client.App\NineMRoom.Client.App.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false `
+            -p:Version=$ver `
+            -o $publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Copy-Item .\clients\windows\9mRoom.cmd $publish -Force
+
+          $msiName = "9mRoom-Setup-$ver.msi"
+          $msiPath = Join-Path $dist $msiName
+          .\.tools\wix5\wix.exe build (Join-Path $root 'packaging\installer.wxs') `
+            -arch x64 `
+            -ext WixToolset.UI.wixext `
+            -loc (Join-Path $root 'packaging\WixUI_zh-CN.wxl') `
+            -d "Version=$ver" `
+            -d "PublishDir=$publish" `
+            -d "IconPath=$(Join-Path $root 'packaging\9mRoom.ico')" `
+            -d "LicensePath=$(Join-Path $root 'packaging\license.rtf')" `
+            -d "TaskKillPath=$(Join-Path $env:SystemRoot 'System32\taskkill.exe')" `
+            -d "ScriptsDir=$(Join-Path $root 'packaging')" `
+            -o $msiPath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $sha = (Get-FileHash $msiPath -Algorithm SHA256).Hash.ToUpperInvariant()
+          $releaseDir = Join-Path $dist 'release-assets'
+          New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
+          Copy-Item $msiPath $releaseDir -Force
+          Set-Content -Path (Join-Path $releaseDir 'SHA256SUMS.txt') -Value "$sha  $msiName" -Encoding ASCII
+
+          echo "msi_name=$msiName" >> $env:GITHUB_OUTPUT
+          echo "sha256=$sha" >> $env:GITHUB_OUTPUT
+
+          $notesPath = "docs/releases/$tag.md"
+          if (Test-Path $notesPath) {
+            echo "body_path=$notesPath" >> $env:GITHUB_OUTPUT
+            echo "gen_notes=false" >> $env:GITHUB_OUTPUT
+          } else {
+            echo "body_path=" >> $env:GITHUB_OUTPUT
+            echo "gen_notes=true" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Publish GitHub Release (Windows)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.resolve.outputs.tag }}
+          name: 9mRoom Windows ${{ needs.resolve.outputs.version }}
+          body_path: ${{ steps.build.outputs.body_path }}
+          generate_release_notes: ${{ steps.build.outputs.gen_notes }}
+          files: dist/release-assets/*
+
+      - name: Update update-windows.json & update.json on main
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ver = "${{ needs.resolve.outputs.version }}"
+          $tag = "${{ needs.resolve.outputs.tag }}"
+          $asset = "${{ steps.build.outputs.msi_name }}"
+          $sha = "${{ steps.build.outputs.sha256 }}"
+          $repo = "${{ github.repository }}"
+
+          git fetch origin main
+          git checkout main
+          git pull --ff-only origin main
+
+          $winManifest = [ordered]@{
+            platform = 'windows'
+            version  = $ver
+            tag      = $tag
+            release  = "https://github.com/$repo/releases/tag/$tag"
+            windows  = [ordered]@{
+              asset  = $asset
+              sha256 = $sha
+            }
+          }
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          [IO.File]::WriteAllText((Join-Path (Get-Location) 'update-windows.json'), ($winManifest | ConvertTo-Json -Depth 5) + "`n", $utf8NoBom)
+
+          if (Test-Path 'update.json') {
+            $legacy = Get-Content 'update.json' -Raw | ConvertFrom-Json
+            $legacy.version = $ver
+            $legacy.tag = $tag
+            $legacy.release = "https://github.com/$repo/releases/tag/$tag"
+            $legacy.windows.asset = $asset
+            $legacy.windows.sha256 = $sha
+            [IO.File]::WriteAllText((Join-Path (Get-Location) 'update.json'), ($legacy | ConvertTo-Json -Depth 5) + "`n", $utf8NoBom)
+          }
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add update-windows.json update.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "release: Windows $ver 更新清单 [skip ci]"
+            git push origin main
+          }
+
+  release-android:
+    needs: resolve
+    if: needs.resolve.outputs.channel == 'android'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Decode Android signing keystore
+        id: sign
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "ERROR: Missing repository secret SIGNING_KEYSTORE_BASE64. Please configure SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASS, SIGNING_KEY_ALIAS, SIGNING_KEY_PASS in Settings -> Secrets -> Actions." >&2
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/9mroom-release.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+          echo "keystore_path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Build signed Android Release APK
+        id: build
+        working-directory: clients/android
+        env:
+          SIGNING_KEYSTORE_PATH: ${{ steps.sign.outputs.keystore_path }}
+          SIGNING_STORE_PASS: ${{ secrets.SIGNING_STORE_PASS }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASS: ${{ secrets.SIGNING_KEY_PASS }}
+        run: |
+          VER="${{ needs.resolve.outputs.version }}"
+          TAG="${{ needs.resolve.outputs.tag }}"
+          gradle assembleRelease --no-daemon
+
+          mkdir -p ../../dist/release-assets
+          APK_NAME="9mRoom-Android-${VER}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../../dist/release-assets/${APK_NAME}"
+          SHA=$(sha256sum "../../dist/release-assets/${APK_NAME}" | awk '{print toupper($1)}')
+          echo "${SHA}  ${APK_NAME}" > ../../dist/release-assets/SHA256SUMS.txt
+
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA}" >> "$GITHUB_OUTPUT"
+
+          if [ -f "../../docs/releases/${TAG}.md" ]; then
+            echo "body_path=docs/releases/${TAG}.md" >> "$GITHUB_OUTPUT"
+            echo "gen_notes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "body_path=" >> "$GITHUB_OUTPUT"
+            echo "gen_notes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release (Android)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.resolve.outputs.tag }}
+          name: 9mRoom Android ${{ needs.resolve.outputs.version }}
+          body_path: ${{ steps.build.outputs.body_path }}
+          generate_release_notes: ${{ steps.build.outputs.gen_notes }}
+          files: dist/release-assets/*
+
+      - name: Update update-android.json & update.json on main
+        continue-on-error: true
+        env:
+          VER: ${{ needs.resolve.outputs.version }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          ASSET: ${{ steps.build.outputs.apk_name }}
+          SHA: ${{ steps.build.outputs.sha256 }}
+          REPO: ${{ github.repository }}
+        run: |
+          git fetch origin main
+          git checkout main
+          git pull --ff-only origin main
+
+          python3 - <<'PY'
+          import json, os
+          ver, tag, asset, sha, repo = (
+              os.environ["VER"], os.environ["TAG"], os.environ["ASSET"], os.environ["SHA"], os.environ["REPO"]
+          )
+          manifest = {
+              "platform": "android",
+              "version": ver,
+              "tag": tag,
+              "release": f"https://github.com/{repo}/releases/tag/{tag}",
+              "android": {"asset": asset, "sha256": sha},
+          }
+          with open("update-android.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+
+          if os.path.exists("update.json"):
+              with open("update.json", "r", encoding="utf-8") as f:
+                  legacy = json.load(f)
+              legacy["android"] = {
+                  "version": ver,
+                  "tag": tag,
+                  "asset": asset,
+                  "sha256": sha,
+              }
+              with open("update.json", "w", encoding="utf-8") as f:
+                  json.dump(legacy, f, ensure_ascii=False, indent=2)
+                  f.write("\n")
+          PY
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add update-android.json update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "release: Android ${VER} 更新清单 [skip ci]"
+            git push origin main
+          fi
+
+  release-server:
+    needs: resolve
+    if: needs.resolve.outputs.channel == 'server'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish Linux Server tar.gz
+        id: build
+        run: |
+          VER="${{ needs.resolve.outputs.version }}"
+          TAG="${{ needs.resolve.outputs.tag }}"
+          mkdir -p dist/server-linux dist/release-assets
+
+          dotnet publish server/NineMRoom.Server.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false \
+            -p:Version="${VER}" \
+            -o dist/server-linux
+
+          cp packaging/run-server.sh dist/server-linux/
+          cp packaging/update-server.sh dist/server-linux/
+          chmod +x dist/server-linux/run-server.sh dist/server-linux/update-server.sh
+
+          ASSET="9mRoom-Server-${VER}-linux-x64.tar.gz"
+          tar -czf "dist/release-assets/${ASSET}" -C dist/server-linux .
+          SHA=$(sha256sum "dist/release-assets/${ASSET}" | awk '{print toupper($1)}')
+          echo "${SHA}  ${ASSET}" > dist/release-assets/SHA256SUMS.txt
+
+          echo "asset=${ASSET}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA}" >> "$GITHUB_OUTPUT"
+
+          if [ -f "docs/releases/${TAG}.md" ]; then
+            echo "body_path=docs/releases/${TAG}.md" >> "$GITHUB_OUTPUT"
+            echo "gen_notes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "body_path=" >> "$GITHUB_OUTPUT"
+            echo "gen_notes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release (Server)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.resolve.outputs.tag }}
+          name: 9mRoom Server ${{ needs.resolve.outputs.version }}
+          body_path: ${{ steps.build.outputs.body_path }}
+          generate_release_notes: ${{ steps.build.outputs.gen_notes }}
+          files: dist/release-assets/*
+
+      - name: Update update-server.json & update.json on main
+        continue-on-error: true
+        env:
+          VER: ${{ needs.resolve.outputs.version }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          ASSET: ${{ steps.build.outputs.asset }}
+          SHA: ${{ steps.build.outputs.sha256 }}
+          REPO: ${{ github.repository }}
+        run: |
+          git fetch origin main
+          git checkout main
+          git pull --ff-only origin main
+
+          python3 - <<'PY'
+          import json, os
+          ver, tag, asset, sha, repo = (
+              os.environ["VER"], os.environ["TAG"], os.environ["ASSET"], os.environ["SHA"], os.environ["REPO"]
+          )
+          manifest = {
+              "platform": "server",
+              "version": ver,
+              "tag": tag,
+              "release": f"https://github.com/{repo}/releases/tag/{tag}",
+              "linux": {"asset": asset, "sha256": sha, "entry": "run-server.sh"},
+          }
+          with open("update-server.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+
+          if os.path.exists("update.json"):
+              with open("update.json", "r", encoding="utf-8") as f:
+                  legacy = json.load(f)
+              legacy["linux"] = {"asset": asset, "sha256": sha, "entry": "run-server.sh"}
+              with open("update.json", "w", encoding="utf-8") as f:
+                  json.dump(legacy, f, ensure_ascii=False, indent=2)
+                  f.write("\n")
+          PY
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add update-server.json update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "release: Server ${VER} 更新清单 [skip ci]"
+            git push origin main
+          fi
