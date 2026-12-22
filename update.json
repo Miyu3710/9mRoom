@@ -1,10 +1,10 @@
 {
-  "version": "1.2.1",
-  "tag": "windows-v1.2.1",
-  "release": "https://github.com/Miyu3710/9mRoom/releases/tag/windows-v1.2.1",
+  "version": "1.2.2",
+  "tag": "windows-v1.2.2",
+  "release": "https://github.com/Miyu3710/9mRoom/releases/tag/windows-v1.2.2",
   "windows": {
-    "asset": "9mRoom-Setup-1.2.1.msi",
-    "sha256": "F5CB44DD3B7CC8109B63CB3EEFA53F9280FAEA643E68F18A1ACC05B503AFD0E6"
+    "asset": "9mRoom-Setup-1.2.2.msi",
+    "sha256": "02CC6C0AEAB18B7A0ECD9C417287CAF3C5BAF7C9ED2F3A922D6DCD889AF06208"
   },
   "linux": {
     "asset": "9mRoom-Server-1.2.0-linux-x64.tar.gz",
